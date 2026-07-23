@@ -1,3 +1,4 @@
+import json #ai_config.json dosyasini okuyup yazmak icin
 import os #env. dosyasındaki API keyi okumak icin
 from datetime import datetime #bulten dosyasının adına tarihi ekleyecegiz bu yuzden datetime import ettik
 
@@ -17,11 +18,14 @@ if not GEMINI_API_KEY:
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 
-MODEL = "gemini-flash-lite-latest"
 STYLE_REFERENCE_PATH = os.path.join(SCRIPT_DIR, "style_samples.txt")
+CONFIG_PATH = os.path.join(SCRIPT_DIR, "ai_config.json") #panelden ayarlanan model/temperature/talimat burada saklanıyor
 
+#ai_config.json dosyası henüz oluşturulmadıysa (ilk çalıştırma) kullanılacak varsayılanlar
+DEFAULT_MODEL = "gemini-flash-lite-latest"
+DEFAULT_TEMPERATURE = 0.2
 
-SYSTEM_INSTRUCTION = """Sen tarafsız bir İstanbul Ticaret Odası ekonomi haftalık bülteni editörüsün.
+DEFAULT_SYSTEM_INSTRUCTION = """Sen tarafsız bir İstanbul Ticaret Odası ekonomi haftalık bülteni editörüsün.
 Sana verilen rakamsal verileri kullanarak, akıcı cümlelerle yazılmış kısa bir
 haftalık ekonomi bülteni oluştur.
 
@@ -42,13 +46,30 @@ Kurallar:
 - Sana bazen "REFERANS METİNLER" başlığı altında örnek yazılar verilecek.
   Bunların sadece cümle yapısını, paragraf uzunluğunu ve başlık biçimini
   örnek al. İçlerindeki hiçbir bilgiyi veya rakamı kullanma.
-- Resmi, nesnel bir haber ajansı dili kullan.
 - En sonda "Kaynak: EVDS (Elektronik Veri Dağıtım Sistemi), TCMB" notunu ekle.
 """
 
 def load_style_reference():
     with open(STYLE_REFERENCE_PATH, "r", encoding="utf-8") as f:
         return f.read()
+
+def load_ai_config():
+    #ai_config.json dosyası henuz olusmadiysa (panelden hic kaydetme yapilmadiysa)
+    #koddaki varsayilan degerleri donduruyoruz, program hata vermesin diye
+    if not os.path.exists(CONFIG_PATH):
+        return {
+            "model": DEFAULT_MODEL,
+            "temperature": DEFAULT_TEMPERATURE,
+            "sistem_talimati": DEFAULT_SYSTEM_INSTRUCTION,
+        }
+    with open(CONFIG_PATH, "r", encoding="utf-8") as f:
+        return json.load(f) #dosyadaki JSON metnini Python sozlugune (dict) ceviriyor
+
+def save_ai_config(config):
+    #ai-konfigurasyon.html'den gelen yeni ayarlari (config bir dict) dosyaya yaziyoruz,
+    #boylece bir sonraki calistirmada da bu ayarlar kullanilmaya devam eder
+    with open(CONFIG_PATH, "w", encoding="utf-8") as f:
+        json.dump(config, f, ensure_ascii=False, indent=2)
 
 def format_data_for_prompt(summary):
     currency = summary["currency"]
@@ -57,7 +78,7 @@ def format_data_for_prompt(summary):
     lines = []
 
     lines.append("Döviz Verileri: ")
-    for key, item in currency.items():
+    for _, item in currency.items():
         if item is None:
             continue
         lines.append(
@@ -69,7 +90,7 @@ def format_data_for_prompt(summary):
 
 
     lines.append("\nAylık göstergeler:")
-    for key, item in monthly.items():
+    for _, item in monthly.items():
         if item is None:
             continue
         lines.append(
@@ -81,16 +102,17 @@ def format_data_for_prompt(summary):
     return "\n".join(lines)
 
 def generate_bulletin():
+    config = load_ai_config() #ai_config.json'dan model/temperature/sistem talimatini okuyoruz (yoksa varsayilanlar)
     summary = weekly_summary() #data_processing.py dosyasından aldıgımız fonk cagırıp hesaplanmıs verileri alıyoruz
     data_text = format_data_for_prompt(summary) #veriyi duz metne cevir
     style_reference = load_style_reference() #ornek metinleri dosyadan okuyoruz, sadece uslup icin kullanilacak
 
     client = genai.Client(api_key=GEMINI_API_KEY)
     response = client.models.generate_content( #gemini apiye bağlanacak nesneyi olusturuyoruz
-        model = MODEL, #hangi modeli kullanacagımız
+        model = config["model"], #panelden ayarlanabilen model
         config = genai.types.GenerateContentConfig(
-            system_instruction = SYSTEM_INSTRUCTION, #sistem talimatı
-            temperature = 0.2, #modelin ne kadar yaratıcı ve rastgele yazacagı (0-1)
+            system_instruction = config["sistem_talimati"], #panelden ayarlanabilen sistem talimatı
+            temperature = config["temperature"], #panelden ayarlanabilen yaraticilik (0-1)
         ),
         contents=( #parantez icinde alt alta yazilan stringler otomatik birlesir
             "REFERANS METİNLER (sadece üslup için, içeriğini kullanma):\n\n" #modele oncelikle bunun bir uslup ornegi oldugunu soyluyoruz
@@ -101,14 +123,53 @@ def generate_bulletin():
     )
     return response.text
 
+BULLETINS_DIR = os.path.join(SCRIPT_DIR, "bultenler") #tum uretilen bultenlerin JSON dosyalari burada duruyor
+
 def save_bulletin(content):
-    folder = os.path.join(SCRIPT_DIR, "bultenler")
-    os.makedirs(folder, exist_ok=True) #klasör yoksa olusturmak icin
-    file_name = folder + "/bulten_" + datetime.now().strftime("%Y-%m-%d") + ".md"
-    with open(file_name, "w", encoding="utf-8") as f: 
+    config = load_ai_config() #hangi model/temperature ile uretildigini de kaydetmek icin
+    os.makedirs(BULLETINS_DIR, exist_ok=True) #klasör yoksa olusturmak icin
+    now = datetime.now()
+    file_name = BULLETINS_DIR + "/bulten_" + now.strftime("%Y-%m-%d") + ".json"
+    data = {
+        "tarih": now.strftime("%Y-%m-%d"),
+        "olusturma_zamani": now.isoformat(),
+        "model": config["model"],
+        "temperature": config["temperature"],
+        "icerik": content,
+    }
+    with open(file_name, "w", encoding="utf-8") as f:
         #"w" dosyayı yazma modunda acıyoruz, utf ise turekce karakterlerin bozulmaması ciin
-        f.write(content) #bulteni dosyaya yazıyo
+        json.dump(data, f, ensure_ascii=False, indent=2) #bulteni JSON olarak dosyaya yazıyo
     return file_name
+
+def list_bulletins():
+    #bultenler/ klasorundeki tum .json dosyalarini okuyup, en yeniden en eskiye
+    #siralanmis bir liste olarak donduruyoruz - Bulten Gecmisi sayfasi bunu kullanacak
+    if not os.path.isdir(BULLETINS_DIR):
+        return []
+
+    bulletins = []
+    for file_name in os.listdir(BULLETINS_DIR):
+        if not file_name.endswith(".json"):
+            continue
+        with open(os.path.join(BULLETINS_DIR, file_name), "r", encoding="utf-8") as f:
+            data = json.load(f)
+        data["dosya_adi"] = file_name
+        bulletins.append(data)
+
+    bulletins.sort(key=lambda b: b["tarih"], reverse=True)
+    return bulletins
+
+def load_bulletin(file_name):
+    #tek bir bulteni dosya adindan okuyup icerigini donduruyor (guvenlik icin
+    #sadece dosya adi kabul ediyoruz, klasor gezmeyi (path traversal) engellemek icin)
+    safe_name = os.path.basename(file_name)
+    file_path = os.path.join(BULLETINS_DIR, safe_name)
+    if not os.path.isfile(file_path) or not safe_name.endswith(".json"):
+        return None
+
+    with open(file_path, "r", encoding="utf-8") as f:
+        return json.load(f)
 
 if __name__ == "__main__":
     content = generate_bulletin()
