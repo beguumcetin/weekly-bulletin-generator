@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en" class="semi-dark">
+
+<head>
+	<!-- Required meta tags -->
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<!--favicon-->
+	<link rel="icon" href="assets/images/favicon-32x32.png" type="image/png" />
+	<!--plugins-->
+	<link href="assets/plugins/simplebar/css/simplebar.css" rel="stylesheet" />
+	<link href="assets/plugins/perfect-scrollbar/css/perfect-scrollbar.css" rel="stylesheet" />
+	<link href="assets/plugins/metismenu/css/metisMenu.min.css" rel="stylesheet" />
+	<!-- loader-->
+	<link href="assets/css/pace.min.css" rel="stylesheet" />
+	<script src="assets/js/pace.min.js"></script>
+	<!-- Bootstrap CSS -->
+	<link href="assets/css/bootstrap.min.css" rel="stylesheet">
+	<link href="assets/css/bootstrap-extended.css" rel="stylesheet">
+	<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+	<link href="assets/css/app.css" rel="stylesheet">
+	<link href="assets/css/icons.css" rel="stylesheet">
+	<!-- Theme Style CSS -->
+	<link rel="stylesheet" href="assets/css/dark-theme.css" />
+	<link rel="stylesheet" href="assets/css/semi-dark.css" />
+	<link rel="stylesheet" href="assets/css/header-colors.css" />
+	<title>İTOSAM Bülten Paneli</title>
+</head>
+
+<body>
+	<!--wrapper-->
+	<div class="wrapper">
+		<!--sidebar wrapper -->
+		<div class="sidebar-wrapper" data-simplebar="true">
+			<div class="sidebar-header">
+				<div class="flex-grow-1 text-center">
+					<a href="index.html">
+						<img src="assets/images/itosam-logo.svg" class="logo-icon" alt="İTOSAM logo">
+					</a>
+				</div>
+				<div class="toggle-icon"><i class='bx bx-arrow-to-left'></i>
+				</div>
+			</div>
+			<!--navigation-->
+<ul class="metismenu" id="menu">
+    <li>
+    <a href="javascript:;" class="has-arrow">
+        <div class="parent-icon"><i class='bx bx-cloud'></i>
+        </div>
+        <div class="menu-title">API Bağlantıları</div>
+    </a>
+    <ul>
+        <li> <a href="evds-verileri.html"><i class="bx bx-right-arrow-alt"></i>EVDS Verileri</a>
+        </li>
+        <li> <a href="database-verileri.html"><i class="bx bx-right-arrow-alt"></i>Database Verileri</a>
+        </li>
+    </ul>
+</li>
+<li>
+    <a href="javascript:;" class="has-arrow">
+        <div class="parent-icon"><i class='bx bx-news'></i>
+        </div>
+        <div class="menu-title">Bülten Oluşturucu</div>
+    </a>
+    <ul>
+        <li> <a href="bulten-olustur.html"><i class="bx bx-right-arrow-alt"></i>Bülten Oluştur</a>
+        </li>
+        <li> <a href="bulten-gecmisi.html"><i class="bx bx-right-arrow-alt"></i>Bülten Geçmişi</a>
+        </li>
+        <li> <a href="ai-konfigurasyon.html"><i class="bx bx-right-arrow-alt"></i>AI Konfigürasyonu</a>
+        </li>
+    </ul>
+</li>
+ 		</ul>
+			<!--end navigation-->
+		</div>
+		<!--end sidebar wrapper -->
+		<!--start header -->
+		<header>
+			<div class="topbar d-flex align-items-center">
+				<nav class="navbar navbar-expand">
+					<div class="mobile-toggle-menu"><i class='bx bx-menu'></i>
+					</div>
+					<div class="search-bar flex-grow-1">
+						<div class="position-relative search-bar-box">
+							<input type="text" class="form-control search-control" placeholder="Type to search..."> <span class="position-absolute top-50 search-show translate-middle-y"><i class='bx bx-search'></i></span>
+							<span class="position-absolute top-50 search-close translate-middle-y"><i class='bx bx-x'></i></span>
+						</div>
+					</div>
+					<div class="top-menu ms-auto">
+						<ul class="navbar-nav align-items-center">
+							<li class="nav-item mobile-search-icon">
+								<a class="nav-link" href="#">	<i class='bx bx-search'></i>
+								</a>
+							</li>
+						</ul>
+					</div>
+				</nav>
+			</div>
+		</header>
+		<!--end header -->
+		<!--start page wrapper -->
+		<div class="page-wrapper">
+			<div class="page-content">
+				<!--breadcrumb-->
+				<div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
+					<div class="breadcrumb-title pe-3">Ana Sayfa</div>
+					<div class="ps-3">
+						<nav aria-label="breadcrumb">
+							<ol class="breadcrumb mb-0 p-0">
+								<li class="breadcrumb-item"><a href="javascript:;"><i class="bx bx-home-alt"></i></a>
+								</li>
+								<li class="breadcrumb-item active" aria-current="page">Ana Sayfa</li>
+							</ol>
+						</nav>
+					</div>
+				</div>
+				<!--end breadcrumb-->
+
+				<!--ozet kartlar-->
+				<div class="row g-3" id="summaryCards">
+					<div class="col-12 text-muted">Yükleniyor...</div>
+				</div>
+				<!--end ozet kartlar-->
+
+				<!--hizli baglantilar karti-->
+				<div class="card mt-3">
+					<div class="card-body">
+						<h5 class="card-title">Hızlı Bağlantılar</h5>
+						<div class="row g-3">
+							<div class="col-md-3 col-6">
+								<a href="evds-verileri.html" class="btn btn-outline-primary w-100 py-3">
+									<i class='bx bx-cloud fs-3 d-block mb-1'></i> EVDS Verileri
+								</a>
+							</div>
+							<div class="col-md-3 col-6">
+								<a href="database-verileri.html" class="btn btn-outline-primary w-100 py-3">
+									<i class='bx bx-data fs-3 d-block mb-1'></i> Database Verileri
+								</a>
+							</div>
+							<div class="col-md-3 col-6">
+								<a href="bulten-olustur.html" class="btn btn-outline-primary w-100 py-3">
+									<i class='bx bx-file fs-3 d-block mb-1'></i> Bülten Oluştur
+								</a>
+							</div>
+							<div class="col-md-3 col-6">
+								<a href="bulten-gecmisi.html" class="btn btn-outline-primary w-100 py-3">
+									<i class='bx bx-history fs-3 d-block mb-1'></i> Bülten Geçmişi
+								</a>
+							</div>
+						</div>
+					</div>
+				</div>
+				<!--end hizli baglantilar karti-->
+			</div>
+		</div>
+		<!--end page wrapper -->
+		<!--start overlay-->
+		<div class="overlay toggle-icon"></div>
+		<!--end overlay-->
+		<!--Start Back To Top Button--> <a href="javaScript:;" class="back-to-top"><i class='bx bxs-up-arrow-alt'></i></a>
+		<!--End Back To Top Button-->
+	</div>
+	<!--end wrapper-->
+	<!-- Bootstrap JS -->
+	<script src="assets/js/bootstrap.bundle.min.js"></script>
+	<!--plugins-->
+	<script src="assets/js/jquery.min.js"></script>
+	<script src="assets/plugins/simplebar/js/simplebar.min.js"></script>
+	<script src="assets/plugins/metismenu/js/metisMenu.min.js"></script>
+	<script src="assets/plugins/perfect-scrollbar/js/perfect-scrollbar.js"></script>
+	<!--app JS-->
+	<script src="assets/js/app.js"></script>
+	<!--ana sayfa dashboard: kur_gunluk, gosterge_aylik ve son bulten verilerini cekip ozet kart olarak gosterir-->
+	<script>
+		//gosterge_aylik'ta her ay tum kolonlar (altin/tufe/ito) ayni anda gelmeyebiliyor
+		//(orn. TÜFE/İTO o ay icin yayinlanmis olabilir ama altin fiyati henuz gelmemis olabilir) -
+		//bu yuzden "en son satir"i degil, her kolon icin "o kolonun bos olmadigi en son satiri" ariyoruz
+		function findLatestValue(data, field) {
+			for (var i = 0; i < data.length; i++) {
+				if (data[i][field] !== null && data[i][field] !== undefined) {
+					return { value: data[i][field], period: data[i].donem };
+				}
+			}
+			return null;
+		}
+
+		function summaryCardHtml(title, value) {
+			return '<div class="col-6 col-md-2">' +
+				'<div class="card">' +
+				'<div class="card-body text-center py-3">' +
+				'<div class="text-muted small">' + title + '</div>' +
+				'<div class="fs-5 fw-bold">' + value + '</div>' +
+				'</div></div></div>';
+		}
+
+		//kur_gunluk, gosterge_aylik ve bultenler endpoint'lerinin ucune ayni anda istek
+		//atip hepsi donunce tek seferde ozet kartlarini olusturuyoruz
+		Promise.all([
+			fetch("/api/db/veri?tablo=kur_gunluk").then(function (r) { return r.json(); }),
+			fetch("/api/db/veri?tablo=gosterge_aylik").then(function (r) { return r.json(); }),
+			fetch("/api/bultenler").then(function (r) { return r.json(); }),
+		])
+			.then(function (results) {
+				var currencyData = results[0].veri || [];
+				var monthlyData = results[1].veri || [];
+				var bulletins = results[2].bultenler || [];
+
+				var cardsHtml = "";
+
+				if (currencyData.length > 0) {
+					var latestCurrency = currencyData[0];
+					cardsHtml += summaryCardHtml("USD Alış (" + latestCurrency.tarih + ")", latestCurrency.usd_alis);
+					cardsHtml += summaryCardHtml("EUR Alış (" + latestCurrency.tarih + ")", latestCurrency.eur_alis);
+				}
+
+				if (monthlyData.length > 0) {
+					var latestGold = findLatestValue(monthlyData, "altin");
+					var latestCpi = findLatestValue(monthlyData, "tufe");
+					var latestIto = findLatestValue(monthlyData, "ito");
+
+					if (latestGold) cardsHtml += summaryCardHtml("Altın (" + latestGold.period + ")", latestGold.value);
+					if (latestCpi) cardsHtml += summaryCardHtml("TÜFE (" + latestCpi.period + ")", latestCpi.value);
+					if (latestIto) cardsHtml += summaryCardHtml("İTO (" + latestIto.period + ")", latestIto.value);
+				}
+
+				if (bulletins.length > 0) {
+					cardsHtml += summaryCardHtml("Son Bülten", bulletins[0].tarih);
+				} else {
+					cardsHtml += summaryCardHtml("Son Bülten", "Henüz yok");
+				}
+
+				document.getElementById("summaryCards").innerHTML = cardsHtml;
+			})
+			.catch(function (error) {
+				document.getElementById("summaryCards").innerHTML =
+					'<div class="col-12"><div class="alert alert-danger">Özet veriler yüklenemedi: ' + error + '</div></div>';
+			});
+	</script>
+</body>
+
+</html>

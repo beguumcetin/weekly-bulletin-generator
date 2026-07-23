@@ -1,0 +1,444 @@
+<!doctype html>
+<html lang="en" class="semi-dark">
+
+<head>
+	<!-- Required meta tags -->
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<!--favicon-->
+	<link rel="icon" href="assets/images/favicon-32x32.png" type="image/png" />
+	<!--plugins-->
+	<link href="assets/plugins/simplebar/css/simplebar.css" rel="stylesheet" />
+	<link href="assets/plugins/perfect-scrollbar/css/perfect-scrollbar.css" rel="stylesheet" />
+	<link href="assets/plugins/metismenu/css/metisMenu.min.css" rel="stylesheet" />
+	<!-- loader-->
+	<link href="assets/css/pace.min.css" rel="stylesheet" />
+	<script src="assets/js/pace.min.js"></script>
+	<!-- Bootstrap CSS -->
+	<link href="assets/css/bootstrap.min.css" rel="stylesheet">
+	<link href="assets/css/bootstrap-extended.css" rel="stylesheet">
+	<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+	<link href="assets/css/app.css" rel="stylesheet">
+	<link href="assets/css/icons.css" rel="stylesheet">
+	<!-- Theme Style CSS -->
+	<link rel="stylesheet" href="assets/css/dark-theme.css" />
+	<link rel="stylesheet" href="assets/css/semi-dark.css" />
+	<link rel="stylesheet" href="assets/css/header-colors.css" />
+	<title>İTOSAM Bülten Paneli</title>
+</head>
+
+<body>
+	<!--wrapper-->
+	<div class="wrapper">
+		<!--sidebar wrapper -->
+		<div class="sidebar-wrapper" data-simplebar="true">
+			<div class="sidebar-header">
+				<div class="flex-grow-1 text-center">
+					<a href="index.html">
+						<img src="assets/images/itosam-logo.svg" class="logo-icon" alt="İTOSAM logo">
+					</a>
+				</div>
+				<div class="toggle-icon"><i class='bx bx-arrow-to-left'></i>
+				</div>
+			</div>
+			<!--navigation-->
+<ul class="metismenu" id="menu">
+    <li>
+    <a href="javascript:;" class="has-arrow">
+        <div class="parent-icon"><i class='bx bx-cloud'></i>
+        </div>
+        <div class="menu-title">API Bağlantıları</div>
+    </a>
+    <ul>
+        <li> <a href="evds-verileri.html"><i class="bx bx-right-arrow-alt"></i>EVDS Verileri</a>
+        </li>
+        <li> <a href="database-verileri.html"><i class="bx bx-right-arrow-alt"></i>Database Verileri</a>
+        </li>
+    </ul>
+</li>
+<li>
+    <a href="javascript:;" class="has-arrow">
+        <div class="parent-icon"><i class='bx bx-news'></i>
+        </div>
+        <div class="menu-title">Bülten Oluşturucu</div>
+    </a>
+    <ul>
+        <li> <a href="bulten-olustur.html"><i class="bx bx-right-arrow-alt"></i>Bülten Oluştur</a>
+        </li>
+        <li> <a href="bulten-gecmisi.html"><i class="bx bx-right-arrow-alt"></i>Bülten Geçmişi</a>
+        </li>
+        <li> <a href="ai-konfigurasyon.html"><i class="bx bx-right-arrow-alt"></i>AI Konfigürasyonu</a>
+        </li>
+    </ul>
+</li>
+ 		</ul>
+			<!--end navigation-->
+		</div>
+		<!--end sidebar wrapper -->
+		<!--start header -->
+		<header>
+			<div class="topbar d-flex align-items-center">
+				<nav class="navbar navbar-expand">
+					<div class="mobile-toggle-menu"><i class='bx bx-menu'></i>
+					</div>
+					<div class="search-bar flex-grow-1">
+						<div class="position-relative search-bar-box">
+							<input type="text" class="form-control search-control" placeholder="Type to search..."> <span class="position-absolute top-50 search-show translate-middle-y"><i class='bx bx-search'></i></span>
+							<span class="position-absolute top-50 search-close translate-middle-y"><i class='bx bx-x'></i></span>
+						</div>
+					</div>
+					<div class="top-menu ms-auto">
+						<ul class="navbar-nav align-items-center">
+							<li class="nav-item mobile-search-icon">
+								<a class="nav-link" href="#">	<i class='bx bx-search'></i>
+								</a>
+							</li>
+						</ul>
+					</div>
+				</nav>
+			</div>
+		</header>
+		<!--end header -->
+		<!--start page wrapper -->
+		<div class="page-wrapper">
+			<div class="page-content">
+				<!--breadcrumb-->
+				<div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
+					<div class="breadcrumb-title pe-3">Database Verileri</div>
+					<div class="ps-3">
+						<nav aria-label="breadcrumb">
+							<ol class="breadcrumb mb-0 p-0">
+								<li class="breadcrumb-item"><a href="index.html"><i class="bx bx-home-alt"></i></a>
+								</li>
+								<li class="breadcrumb-item active" aria-current="page">Database Verileri</li>
+							</ol>
+						</nav>
+					</div>
+				</div>
+				<!--end breadcrumb-->
+
+				<!--doviz tablosu karti-->
+				<div class="card">
+					<div class="card-body">
+						<h5 class="card-title">Döviz Kurları (kur_gunluk)</h5>
+						<button type="button" class="btn btn-primary btn-sm" id="fetchCurrencyButton">
+							<i class='bx bx-refresh'></i> Getir
+						</button>
+
+						<div class="row g-3 mt-1" id="currencySummary"></div>
+
+						<div class="mt-3" style="max-height: 300px;">
+							<canvas id="currencyChart"></canvas>
+						</div>
+
+						<div class="table-responsive mt-3">
+							<table class="table table-striped table-sm">
+								<thead>
+									<tr>
+										<th>Tarih</th>
+										<th>USD Alış</th>
+										<th>USD Satış</th>
+										<th>EUR Alış</th>
+										<th>EUR Satış</th>
+									</tr>
+								</thead>
+								<tbody id="currencyTableBody">
+									<tr>
+										<td colspan="5" class="text-center text-muted">Henüz getirilmedi.</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+				<!--end doviz tablosu karti-->
+
+				<!--aylik gosterge tablosu karti-->
+				<div class="card">
+					<div class="card-body">
+						<h5 class="card-title">Aylık Göstergeler (gosterge_aylik)</h5>
+						<button type="button" class="btn btn-primary btn-sm" id="fetchMonthlyButton">
+							<i class='bx bx-refresh'></i> Getir
+						</button>
+
+						<div class="row g-3 mt-1" id="monthlySummary"></div>
+
+						<div class="mt-3" style="max-height: 300px;">
+							<canvas id="monthlyChart"></canvas>
+						</div>
+
+						<div class="table-responsive mt-3">
+							<table class="table table-striped table-sm">
+								<thead>
+									<tr>
+										<th>Dönem</th>
+										<th>Altın</th>
+										<th>TÜFE</th>
+										<th>İTO</th>
+									</tr>
+								</thead>
+								<tbody id="monthlyTableBody">
+									<tr>
+										<td colspan="4" class="text-center text-muted">Henüz getirilmedi.</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+				<!--end aylik gosterge tablosu karti-->
+
+				<!--ozel seri tablosu karti-->
+				<div class="card">
+					<div class="card-body">
+						<h5 class="card-title">Özel Seriler (evds_seri_verileri)</h5>
+						<button type="button" class="btn btn-primary btn-sm" id="fetchSeriesButton">
+							<i class='bx bx-refresh'></i> Getir
+						</button>
+
+						<div class="row g-3 mt-1" id="seriesSummary"></div>
+
+						<div class="mt-3">
+							<label for="seriesChartSelect" class="form-label">Grafikte gösterilecek seri</label>
+							<select class="form-select" id="seriesChartSelect" style="max-width: 400px;"></select>
+						</div>
+						<div class="mt-3" style="max-height: 300px;">
+							<canvas id="seriesChart"></canvas>
+						</div>
+
+						<div class="table-responsive mt-3">
+							<table class="table table-striped table-sm">
+								<thead>
+									<tr>
+										<th>Seri Kodu</th>
+										<th>Tarih</th>
+										<th>Değer</th>
+										<th>Değişim %</th>
+									</tr>
+								</thead>
+								<tbody id="seriesTableBody">
+									<tr>
+										<td colspan="4" class="text-center text-muted">Henüz getirilmedi.</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+				<!--end ozel seri tablosu karti-->
+
+			</div>
+		</div>
+		<!--end page wrapper -->
+		<!--start overlay-->
+		<div class="overlay toggle-icon"></div>
+		<!--end overlay-->
+		<!--Start Back To Top Button--> <a href="javaScript:;" class="back-to-top"><i class='bx bxs-up-arrow-alt'></i></a>
+		<!--End Back To Top Button-->
+	</div>
+	<!--end wrapper-->
+	<!-- Bootstrap JS -->
+	<script src="assets/js/bootstrap.bundle.min.js"></script>
+	<!--plugins-->
+	<script src="assets/js/jquery.min.js"></script>
+	<script src="assets/plugins/simplebar/js/simplebar.min.js"></script>
+	<script src="assets/plugins/metismenu/js/metisMenu.min.js"></script>
+	<script src="assets/plugins/perfect-scrollbar/js/perfect-scrollbar.js"></script>
+	<script src="assets/plugins/chartjs/chart.min.js"></script>
+	<!--app JS-->
+	<script src="assets/js/app.js"></script>
+	<!--database verileri: gercek backend'e (Flask) bagli, ozet kartlar + grafik + ham tablo-->
+	<script>
+		//"Son Güncelleme: 23-07-2026" gibi kucuk bir ozet kart HTML'i uretir,
+		//3 bolumde de (doviz/aylik/ozel seri) ayni kart tasarimini tekrar kullanmak icin
+		function summaryCardHtml(title, value) {
+			return '<div class="col-6 col-md-3">' +
+				'<div class="card bg-light border-0">' +
+				'<div class="card-body text-center py-2">' +
+				'<div class="text-muted small">' + title + '</div>' +
+				'<div class="fs-5 fw-bold">' + value + '</div>' +
+				'</div></div></div>';
+		}
+
+		//verilen veri listesini bir tabloya (tbody) satir satir dolduran genel fonksiyon,
+		//"fields" parametresi hangi kolonlarin hangi sirada gosterilecegini belirtiyor
+		function fillTable(tableBody, data, fields) {
+			tableBody.innerHTML = "";
+			data.forEach(function (row) {
+				var tr = document.createElement("tr");
+				fields.forEach(function (field) {
+					var td = document.createElement("td");
+					td.textContent = row[field];
+					tr.appendChild(td);
+				});
+				tableBody.appendChild(tr);
+			});
+		}
+
+		var charts = {}; // chart.js orneklerini burada tutuyoruz, tekrar cizerken eskisini yok etmek icin
+
+		//3 bolumdeki grafikleri de ciziyor: canvasId hangi <canvas> etiketine cizilecegini,
+		//hasSecondAxis ise altin gibi cok farkli olcekteki bir veriyi ayri bir sag eksende
+		//gostermemiz gerekip gerekmedigini belirtiyor (aylik gostergeler grafiginde kullaniliyor)
+		function drawChart(canvasId, labels, datasets, hasSecondAxis) {
+			//ayni canvas'a tekrar grafik cizmeden once eskisini yok ediyoruz,
+			//yoksa Chart.js eskisinin ustune bindirip bozuk gorunum olusturur
+			if (charts[canvasId]) {
+				charts[canvasId].destroy();
+			}
+			var ctx = document.getElementById(canvasId).getContext("2d");
+			var scales = { y: { type: "linear", position: "left" } };
+			if (hasSecondAxis) {
+				scales.y1 = { type: "linear", position: "right", grid: { drawOnChartArea: false } };
+			}
+			charts[canvasId] = new Chart(ctx, {
+				type: "line",
+				data: { labels: labels, datasets: datasets },
+				options: {
+					responsive: true,
+					maintainAspectRatio: false,
+					scales: scales,
+				},
+			});
+		}
+
+		// --- Döviz Kurları ---
+		document.getElementById("fetchCurrencyButton").addEventListener("click", function () {
+			var tableBody = document.getElementById("currencyTableBody");
+			tableBody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">Getiriliyor...</td></tr>';
+
+			fetch("/api/db/veri?tablo=kur_gunluk")
+				.then(function (response) { return response.json(); })
+				.then(function (result) {
+					var data = result.veri || [];
+					if (data.length === 0) {
+						tableBody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">Kayıt bulunamadı.</td></tr>';
+						return;
+					}
+
+					var latest = data[0]; // en yeni tarih basta (backend tarih'e gore desc siraliyor)
+					document.getElementById("currencySummary").innerHTML =
+						summaryCardHtml("Son Güncelleme", latest.tarih) +
+						summaryCardHtml("USD Alış (Son)", latest.usd_alis) +
+						summaryCardHtml("EUR Alış (Son)", latest.eur_alis) +
+						summaryCardHtml("Toplam Kayıt", data.length);
+
+					var sortedData = data.slice().reverse(); // grafik icin eskiden yeniye
+					drawChart(
+						"currencyChart",
+						sortedData.map(function (s) { return s.tarih; }),
+						[
+							{ label: "USD Alış", data: sortedData.map(function (s) { return s.usd_alis; }), borderColor: "#5e72e4", fill: false },
+							{ label: "EUR Alış", data: sortedData.map(function (s) { return s.eur_alis; }), borderColor: "#2dce89", fill: false },
+						],
+						false
+					);
+
+					fillTable(tableBody, data, ["tarih", "usd_alis", "usd_satis", "eur_alis", "eur_satis"]);
+				})
+				.catch(function (error) {
+					tableBody.innerHTML = '<tr><td colspan="5" class="text-center text-danger">Hata: ' + error + '</td></tr>';
+				});
+		});
+
+		// --- Aylık Göstergeler ---
+		document.getElementById("fetchMonthlyButton").addEventListener("click", function () {
+			var tableBody = document.getElementById("monthlyTableBody");
+			tableBody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">Getiriliyor...</td></tr>';
+
+			fetch("/api/db/veri?tablo=gosterge_aylik")
+				.then(function (response) { return response.json(); })
+				.then(function (result) {
+					var data = result.veri || [];
+					if (data.length === 0) {
+						tableBody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">Kayıt bulunamadı.</td></tr>';
+						return;
+					}
+
+					var latest = data[0];
+					document.getElementById("monthlySummary").innerHTML =
+						summaryCardHtml("Son Dönem", latest.donem) +
+						summaryCardHtml("Altın (Son)", latest.altin) +
+						summaryCardHtml("TÜFE (Son)", latest.tufe) +
+						summaryCardHtml("İTO (Son)", latest.ito);
+
+					var sortedData = data.slice().reverse();
+					drawChart(
+						"monthlyChart",
+						sortedData.map(function (s) { return s.donem; }),
+						[
+							{ label: "Altın (TL/Gram)", data: sortedData.map(function (s) { return s.altin; }), borderColor: "#f5a623", yAxisID: "y", fill: false },
+							{ label: "TÜFE", data: sortedData.map(function (s) { return s.tufe; }), borderColor: "#5e72e4", yAxisID: "y1", fill: false },
+							{ label: "İTO", data: sortedData.map(function (s) { return s.ito; }), borderColor: "#2dce89", yAxisID: "y1", fill: false },
+						],
+						true
+					);
+
+					fillTable(tableBody, data, ["donem", "altin", "tufe", "ito"]);
+				})
+				.catch(function (error) {
+					tableBody.innerHTML = '<tr><td colspan="4" class="text-center text-danger">Hata: ' + error + '</td></tr>';
+				});
+		});
+
+		// --- Özel Seriler ---
+		//"Getir" ile bir kere cektigimiz tum veriyi burada saklıyoruz (onbellek), boylece
+		//kullanici grafik icin farkli bir seri secince tekrar backend'e istek atmadan,
+		//zaten elimizdeki veriyi filtreleyip grafigi yeniden ciziyoruz
+		var seriesDataCache = [];
+
+		function drawSeriesChart(seriesCode) {
+			var filtered = seriesDataCache.filter(function (s) { return s.seri_kodu === seriesCode; });
+			var sortedData = filtered.slice().reverse();
+			drawChart(
+				"seriesChart",
+				sortedData.map(function (s) { return s.tarih; }),
+				[{ label: seriesCode, data: sortedData.map(function (s) { return s.deger; }), borderColor: "#5e72e4", fill: false }],
+				false
+			);
+		}
+
+		document.getElementById("seriesChartSelect").addEventListener("change", function () {
+			drawSeriesChart(this.value);
+		});
+
+		document.getElementById("fetchSeriesButton").addEventListener("click", function () {
+			var tableBody = document.getElementById("seriesTableBody");
+			tableBody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">Getiriliyor...</td></tr>';
+
+			fetch("/api/db/veri?tablo=evds_seri_verileri")
+				.then(function (response) { return response.json(); })
+				.then(function (result) {
+					var data = result.veri || [];
+					if (data.length === 0) {
+						tableBody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">Kayıt bulunamadı.</td></tr>';
+						return;
+					}
+
+					seriesDataCache = data;
+					var uniqueSeries = Array.from(new Set(data.map(function (s) { return s.seri_kodu; })));
+
+					document.getElementById("seriesSummary").innerHTML =
+						summaryCardHtml("Farklı Seri Sayısı", uniqueSeries.length) +
+						summaryCardHtml("Toplam Kayıt", data.length);
+
+					var selectBox = document.getElementById("seriesChartSelect");
+					selectBox.innerHTML = "";
+					uniqueSeries.forEach(function (code) {
+						var option = document.createElement("option");
+						option.value = code;
+						option.textContent = code;
+						selectBox.appendChild(option);
+					});
+					drawSeriesChart(uniqueSeries[0]);
+
+					fillTable(tableBody, data, ["seri_kodu", "tarih", "deger", "degisim_yuzde"]);
+				})
+				.catch(function (error) {
+					tableBody.innerHTML = '<tr><td colspan="4" class="text-center text-danger">Hata: ' + error + '</td></tr>';
+				});
+		});
+	</script>
+</body>
+
+</html>

@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en" class="semi-dark">
+
+<head>
+	<!-- Required meta tags -->
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<!--favicon-->
+	<link rel="icon" href="assets/images/favicon-32x32.png" type="image/png" />
+	<!--plugins-->
+	<link href="assets/plugins/simplebar/css/simplebar.css" rel="stylesheet" />
+	<link href="assets/plugins/perfect-scrollbar/css/perfect-scrollbar.css" rel="stylesheet" />
+	<link href="assets/plugins/metismenu/css/metisMenu.min.css" rel="stylesheet" />
+	<!-- loader-->
+	<link href="assets/css/pace.min.css" rel="stylesheet" />
+	<script src="assets/js/pace.min.js"></script>
+	<!-- Bootstrap CSS -->
+	<link href="assets/css/bootstrap.min.css" rel="stylesheet">
+	<link href="assets/css/bootstrap-extended.css" rel="stylesheet">
+	<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+	<link href="assets/css/app.css" rel="stylesheet">
+	<link href="assets/css/icons.css" rel="stylesheet">
+	<!-- Theme Style CSS -->
+	<link rel="stylesheet" href="assets/css/dark-theme.css" />
+	<link rel="stylesheet" href="assets/css/semi-dark.css" />
+	<link rel="stylesheet" href="assets/css/header-colors.css" />
+	<title>İTOSAM Bülten Paneli</title>
+</head>
+
+<body>
+	<!--wrapper-->
+	<div class="wrapper">
+		<!--sidebar wrapper -->
+		<div class="sidebar-wrapper" data-simplebar="true">
+			<div class="sidebar-header">
+				<div class="flex-grow-1 text-center">
+					<a href="index.html">
+						<img src="assets/images/itosam-logo.svg" class="logo-icon" alt="İTOSAM logo">
+					</a>
+				</div>
+				<div class="toggle-icon"><i class='bx bx-arrow-to-left'></i>
+				</div>
+			</div>
+			<!--navigation-->
+<ul class="metismenu" id="menu">
+    <li>
+    <a href="javascript:;" class="has-arrow">
+        <div class="parent-icon"><i class='bx bx-cloud'></i>
+        </div>
+        <div class="menu-title">API Bağlantıları</div>
+    </a>
+    <ul>
+        <li> <a href="evds-verileri.html"><i class="bx bx-right-arrow-alt"></i>EVDS Verileri</a>
+        </li>
+        <li> <a href="database-verileri.html"><i class="bx bx-right-arrow-alt"></i>Database Verileri</a>
+        </li>
+    </ul>
+</li>
+<li>
+    <a href="javascript:;" class="has-arrow">
+        <div class="parent-icon"><i class='bx bx-news'></i>
+        </div>
+        <div class="menu-title">Bülten Oluşturucu</div>
+    </a>
+    <ul>
+        <li> <a href="bulten-olustur.html"><i class="bx bx-right-arrow-alt"></i>Bülten Oluştur</a>
+        </li>
+        <li> <a href="bulten-gecmisi.html"><i class="bx bx-right-arrow-alt"></i>Bülten Geçmişi</a>
+        </li>
+        <li> <a href="ai-konfigurasyon.html"><i class="bx bx-right-arrow-alt"></i>AI Konfigürasyonu</a>
+        </li>
+    </ul>
+</li>
+ 		</ul>
+			<!--end navigation-->
+		</div>
+		<!--end sidebar wrapper -->
+		<!--start header -->
+		<header>
+			<div class="topbar d-flex align-items-center">
+				<nav class="navbar navbar-expand">
+					<div class="mobile-toggle-menu"><i class='bx bx-menu'></i>
+					</div>
+					<div class="search-bar flex-grow-1">
+						<div class="position-relative search-bar-box">
+							<input type="text" class="form-control search-control" placeholder="Type to search..."> <span class="position-absolute top-50 search-show translate-middle-y"><i class='bx bx-search'></i></span>
+							<span class="position-absolute top-50 search-close translate-middle-y"><i class='bx bx-x'></i></span>
+						</div>
+					</div>
+					<div class="top-menu ms-auto">
+						<ul class="navbar-nav align-items-center">
+							<li class="nav-item mobile-search-icon">
+								<a class="nav-link" href="#">	<i class='bx bx-search'></i>
+								</a>
+							</li>
+						</ul>
+					</div>
+				</nav>
+			</div>
+		</header>
+		<!--end header -->
+		<!--start page wrapper -->
+		<div class="page-wrapper">
+			<div class="page-content">
+				<!--breadcrumb-->
+				<div class="page-breadcrumb d-none d-sm-flex align-items-center mb-3">
+					<div class="breadcrumb-title pe-3">AI Konfigürasyonu</div>
+					<div class="ps-3">
+						<nav aria-label="breadcrumb">
+							<ol class="breadcrumb mb-0 p-0">
+								<li class="breadcrumb-item"><a href="index.html"><i class="bx bx-home-alt"></i></a>
+								</li>
+								<li class="breadcrumb-item active" aria-current="page">AI Konfigürasyonu</li>
+							</ol>
+						</nav>
+					</div>
+				</div>
+				<!--end breadcrumb-->
+
+				<!--model ayarlari karti-->
+				<div class="card">
+					<div class="card-body">
+						<h5 class="card-title">Model ve Yaratıcılık Ayarları</h5>
+						<div class="row g-3">
+							<div class="col-md-6">
+								<label for="modelSelect" class="form-label">Gemini Modeli</label>
+								<select class="form-select" id="modelSelect">
+									<option value="gemini-flash-lite-latest">gemini-flash-lite-latest (hızlı, hafif)</option>
+									<option value="gemini-flash-latest">gemini-flash-latest</option>
+									<option value="gemini-2.0-flash">gemini-2.0-flash</option>
+									<option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite</option>
+								</select>
+							</div>
+							<div class="col-md-6">
+								<label for="temperatureRange" class="form-label">
+									Temperature (yaratıcılık): <span id="temperatureValue">0.2</span>
+								</label>
+								<input type="range" class="form-range" id="temperatureRange" min="0" max="1" step="0.1" value="0.2">
+								<div class="form-text">Düşük değer = daha tutarlı/kararlı yazım. Tarafsız bülten için düşük tutulması önerilir.</div>
+							</div>
+						</div>
+						<button type="button" id="testConnectionButton" class="btn btn-outline-primary mt-3">
+							<i class='bx bx-plug'></i> Bağlantıyı Test Et
+						</button>
+						<div id="testConnectionResult" class="mt-2"></div>
+					</div>
+				</div>
+				<!--end model ayarlari karti-->
+
+				<!--sistem talimati karti-->
+				<div class="card">
+					<div class="card-body">
+						<h5 class="card-title">Sistem Talimatı (Tarafsızlık Kuralları)</h5>
+						<p class="text-muted">
+							Bu metin, bültenin tarafsız kalmasını sağlayan kurallardır (yorum/tahmin
+							yasağı, akıcı paragraf zorunluluğu vb.). <strong>Dikkatli düzenleyin</strong> —
+							buradaki kuralları gevşetmek, bültenin tarafsızlık ilkesini bozabilir.
+						</p>
+						<textarea class="form-control" id="systemInstructionField" rows="14" style="font-family: monospace; font-size: 0.85rem;"></textarea>
+					</div>
+				</div>
+				<!--end sistem talimati karti-->
+
+				<!--uslup referans karti-->
+				<div class="card">
+					<div class="card-body">
+						<h5 class="card-title">Üslup Referans Metinleri</h5>
+						<p class="text-muted">
+							Bültenin yazım tarzına (cümle yapısı, paragraf uzunluğu, başlık biçimi) örnek
+							olması için kullanılan metinler. Modele bu metinlerin sadece üslubunu, içeriğini
+							değil kullanması söylenir.
+						</p>
+						<textarea class="form-control" id="styleReferenceField" rows="10" style="font-family: monospace; font-size: 0.85rem;"></textarea>
+					</div>
+				</div>
+				<!--end uslup referans karti-->
+
+				<button type="button" id="saveConfigButton" class="btn btn-primary btn-lg mb-4">
+					<i class='bx bx-save'></i> Tümünü Kaydet
+				</button>
+				<div id="saveConfigResult" class="mb-4"></div>
+
+			</div>
+		</div>
+		<!--end page wrapper -->
+		<!--start overlay-->
+		<div class="overlay toggle-icon"></div>
+		<!--end overlay-->
+		<!--Start Back To Top Button--> <a href="javaScript:;" class="back-to-top"><i class='bx bxs-up-arrow-alt'></i></a>
+		<!--End Back To Top Button-->
+	</div>
+	<!--end wrapper-->
+	<!-- Bootstrap JS -->
+	<script src="assets/js/bootstrap.bundle.min.js"></script>
+	<!--plugins-->
+	<script src="assets/js/jquery.min.js"></script>
+	<script src="assets/plugins/simplebar/js/simplebar.min.js"></script>
+	<script src="assets/plugins/metismenu/js/metisMenu.min.js"></script>
+	<script src="assets/plugins/perfect-scrollbar/js/perfect-scrollbar.js"></script>
+	<!--app JS-->
+	<script src="assets/js/app.js"></script>
+	<!--ai konfigurasyonu: gercek backend'e (Flask) bagli-->
+	<script>
+		var modelSelect = document.getElementById("modelSelect");
+		var temperatureRange = document.getElementById("temperatureRange");
+		var temperatureValue = document.getElementById("temperatureValue");
+		var systemInstructionField = document.getElementById("systemInstructionField");
+		var styleReferenceField = document.getElementById("styleReferenceField");
+
+		//kaydirici (range input) hareket ettikce yanindaki sayiyi guncelle
+		temperatureRange.addEventListener("input", function () {
+			temperatureValue.textContent = this.value;
+		});
+
+		//sayfa acilinca mevcut ayarlari (app.py'daki GET /api/ai-konfigurasyon'dan)
+		//cekip formu o degerlerle dolduruyoruz
+		function loadConfig() {
+			fetch("/api/ai-konfigurasyon")
+				.then(function (response) { return response.json(); })
+				.then(function (config) {
+					modelSelect.value = config.model;
+					temperatureRange.value = config.temperature;
+					temperatureValue.textContent = config.temperature;
+					systemInstructionField.value = config.sistem_talimati;
+					styleReferenceField.value = config.uslup_referansi;
+				});
+		}
+
+		//"Tümünü Kaydet" butonu: formdaki tum degerleri POST /api/ai-konfigurasyon'a gonderiyor
+		document.getElementById("saveConfigButton").addEventListener("click", function () {
+			var result = document.getElementById("saveConfigResult");
+			result.innerHTML = '<div class="alert alert-info">Kaydediliyor...</div>';
+
+			fetch("/api/ai-konfigurasyon", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({
+					model: modelSelect.value,
+					temperature: parseFloat(temperatureRange.value),
+					sistem_talimati: systemInstructionField.value,
+					uslup_referansi: styleReferenceField.value,
+				}),
+			})
+				.then(function (response) {
+					return response.json().then(function (data) {
+						return { ok: response.ok, data: data };
+					});
+				})
+				.then(function (saveResult) {
+					if (!saveResult.ok) {
+						result.innerHTML = '<div class="alert alert-danger">' + saveResult.data.hata + '</div>';
+						return;
+					}
+					result.innerHTML = '<div class="alert alert-success">Ayarlar kaydedildi.</div>';
+				})
+				.catch(function (error) {
+					result.innerHTML = '<div class="alert alert-danger">Bağlantı hatası: ' + error + '</div>';
+				});
+		});
+
+		//"Bağlantıyı Test Et" butonu: Gemini API'ye kucuk bir istek atip cevap
+		//alinabiliyor mu diye kontrol eden /api/ai-baglanti-testi'ni cagiriyor
+		document.getElementById("testConnectionButton").addEventListener("click", function () {
+			var result = document.getElementById("testConnectionResult");
+			result.innerHTML = '<div class="alert alert-info">Test ediliyor...</div>';
+
+			fetch("/api/ai-baglanti-testi", { method: "POST" })
+				.then(function (response) {
+					return response.json().then(function (data) {
+						return { ok: response.ok, data: data };
+					});
+				})
+				.then(function (testResult) {
+					if (!testResult.ok || !testResult.data.basarili) {
+						result.innerHTML = '<div class="alert alert-danger">Bağlantı başarısız: ' + testResult.data.hata + '</div>';
+						return;
+					}
+					result.innerHTML = '<div class="alert alert-success">Bağlantı başarılı. Model yanıtı: "' + testResult.data.yanit + '"</div>';
+				})
+				.catch(function (error) {
+					result.innerHTML = '<div class="alert alert-danger">Bağlantı hatası: ' + error + '</div>';
+				});
+		});
+
+		loadConfig();
+	</script>
+</body>
+
+</html>
