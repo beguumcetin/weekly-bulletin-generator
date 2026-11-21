@@ -117,6 +117,22 @@
 				</div>
 				<!--end breadcrumb-->
 
+				<!--sabit seri guncelleme karti-->
+				<div class="card">
+					<div class="card-body">
+						<h5 class="card-title">Sabit Veri Setini Güncelle</h5>
+						<p class="text-muted">
+							USD/EUR döviz kurları (günlük), külçe altın, TÜFE ve İTO Genel Endeksi
+							(aylık) verilerinin tamamını EVDS'ten tek tuşla çekip Supabase'e yazar.
+						</p>
+						<button type="button" id="updateFixedSeriesButton" class="btn btn-primary">
+							<i class='bx bx-refresh'></i> Tümünü Getir
+						</button>
+						<div id="updateFixedSeriesStatus" class="mt-3"></div>
+					</div>
+				</div>
+				<!--end sabit seri guncelleme karti-->
+
 				<!--ozel seri sorgulama karti-->
 				<div class="card">
 					<div class="card-body">
@@ -351,6 +367,33 @@
 	<script src="assets/js/app.js"></script>
 	<!--ozel seri sorgulama: gercek backend'e (Flask) bagli-->
 	<script>
+		//"Tümünü Getir" butonu: sabit seti (USD/EUR/altin/TÜFE/İTO) tek celeriyle
+		//guncelleyen /api/sabit-seri-guncelle endpoint'ini cagirir
+		document.getElementById("updateFixedSeriesButton").addEventListener("click", function () {
+			var status = document.getElementById("updateFixedSeriesStatus");
+			status.innerHTML = '<div class="alert alert-info">Veriler güncelleniyor, bu biraz zaman alabilir...</div>';
+
+			fetch("/api/sabit-seri-guncelle", { method: "POST" })
+				.then(function (response) {
+					return response.json().then(function (data) {
+						return { ok: response.ok, data: data };
+					});
+				})
+				.then(function (result) {
+					if (!result.ok) {
+						status.innerHTML = '<div class="alert alert-danger">' + result.data.hata + '</div>';
+						return;
+					}
+					status.innerHTML =
+						'<div class="alert alert-success">Güncellendi: ' +
+						result.data.gunluk_kayit + ' günlük, ' +
+						result.data.aylik_kayit + ' aylık kayıt Supabase\'e yazıldı.</div>';
+				})
+				.catch(function (error) {
+					status.innerHTML = '<div class="alert alert-danger">Bağlantı hatası: ' + error + '</div>';
+				});
+		});
+
 		//tarih input'u tarayicidan hep "YYYY-AA-GG" (ISO) formatinda gelir,
 		//ama EVDS API'si "GG-AA-YYYY" bekliyor - bu fonksiyon o donusumu yapiyor
 		function isoToDmy(isoDate) {
