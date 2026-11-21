@@ -1,0 +1,2 @@
+# The panel UI is a third-party admin template; keep it out of the language statistics.
+html/** linguist-vendored
