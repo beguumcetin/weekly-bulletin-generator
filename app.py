@@ -22,6 +22,7 @@ from generate_bulletin import (
     GEMINI_API_KEY,
 )
 from export_bulletin import to_pdf, to_docx  #bulteni PDF/Word dosyasina cevirmek icin
+from evds_data import fetch_and_store_fixed_series  #sabit seriyi (USD/EUR/altin/TUFE/ITO) tek celeriyle guncellemek icin
 
 load_dotenv()
 
@@ -51,6 +52,18 @@ app = Flask(__name__, static_folder="html", static_url_path="")
 def home_page():
     #"/" adresine gelen istekte index.html'i gonder
     return send_from_directory(app.static_folder, "index.html")
+
+
+@app.route("/api/sabit-seri-guncelle", methods=["POST"])
+def update_fixed_series():
+    #evds-verileri.html'deki "Tümünü Getir" butonu: sabit seti (USD/EUR gunluk,
+    #altin/TUFE/ITO aylik) EVDS'ten cekip Supabase'e yazan fonksiyonu tek celeriyle calistirir
+    try:
+        sonuc = fetch_and_store_fixed_series()
+    except Exception as error:
+        return jsonify({"hata": f"Veri güncellenemedi: {error}"}), 400
+
+    return jsonify(sonuc)
 
 
 @app.route("/api/seri-getir", methods=["POST"])
