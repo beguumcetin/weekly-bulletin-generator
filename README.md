@@ -1,74 +1,76 @@
-# İTOSAM Bülten Paneli
+English | [Türkçe](README.tr.md)
 
-TCMB'nin EVDS (Elektronik Veri Dağıtım Sistemi) API'sinden çekilen ekonomik verileri (döviz kuru, külçe altın, TÜFE, İTO Genel Endeksi ve istenirse herhangi bir başka EVDS serisi) kullanarak, Google Gemini API ile tarafsız ve yorumsuz bir haftalık ekonomi bülteni üreten, kod bilgisi gerektirmeyen bir web paneli.
+# İTOSAM Bulletin Panel
 
-## Özellikler
+A web panel that needs no coding knowledge. It pulls economic data from the Central Bank of Turkey's EVDS API (exchange rates, bullion gold, CPI, the Istanbul Chamber of Commerce general index, and any other EVDS series you ask for) and uses the Google Gemini API to write a neutral, commentary-free weekly economic bulletin. The panel and the bulletin text are in Turkish.
 
-- **Ana Sayfa** — güncel döviz/altın/enflasyon değerlerini ve son bülten bilgisini özetleyen bir kontrol paneli.
-- **EVDS Verileri** — sabit seriler (döviz, altın, TÜFE, İTO vb.) veya herhangi bir EVDS seri kodu için veri çekip Supabase'e kaydetme.
-- **Database Verileri** — Supabase'teki verileri özet kartlar, grafikler ve ham tablo halinde görüntüleme.
-- **Bülten Oluştur** — güncel verilerle tek tuşla tarafsız bir haftalık bülten üretme.
-- **Bülten Geçmişi** — üretilmiş tüm bültenleri listeleme, önizleme, PDF/Word olarak indirme.
-- **AI Konfigürasyonu** — kullanılan Gemini modelini, temperature değerini, sistem talimatını ve üslup referans metnini panelden değiştirme.
+## Features
 
-## Mimari
+- **Home**: a dashboard with the latest exchange rate, gold and inflation values and the most recent bulletin.
+- **EVDS Data**: fetch the fixed series (exchange rates, gold, CPI, İTO and so on) or any EVDS series code, and save it to Supabase.
+- **Database Data**: browse what is stored in Supabase as summary cards, charts and a raw table.
+- **Generate Bulletin**: produce a neutral weekly bulletin from the latest data in one click.
+- **Bulletin History**: list every bulletin generated so far, preview it and download it as PDF or Word.
+- **AI Configuration**: change the Gemini model, the temperature, the system instruction and the style reference text from the panel.
 
-1. `evds_data.py` — EVDS API'sinden sabit seri setini (USD/EUR, altın, TÜFE, İTO) çeker, Supabase'teki `kur_gunluk` ve `gosterge_aylik` tablolarına yazar (upsert).
-2. `data_processing.py` — Supabase'teki veriyi okuyup haftalık (döviz) ve aylık (altın, TÜFE, İTO) yüzdesel değişimleri hesaplar.
-3. `generate_bulletin.py` — Hesaplanan verileri, tarafsızlığı zorunlu kılan bir sistem talimatıyla Gemini API'ye gönderip akıcı, haber ajansı diliyle yazılmış bir bülten üretir; sonucu `bultenler/` klasörüne tarihli bir JSON dosyası olarak kaydeder.
-4. `export_bulletin.py` — bülten metnini PDF veya Word (.docx) dosyasına çevirir (Türkçe karakter desteği için `fonts/` klasöründeki DejaVu Sans fontu kullanılır).
-5. `app.py` — Flask sunucusu; `html/` klasöründeki paneli sunar ve yukarıdaki tüm işlevleri (`/api/...` uç noktaları) tarayıcıya bağlar.
-6. `html/` — panelin kendisi (Bootstrap tabanlı, kod bilgisi gerektirmeyen arayüz).
+## Architecture
 
-## Kurulum
+1. `evds_data.py` fetches the fixed series set (USD/EUR, gold, CPI, İTO) from the EVDS API and upserts it into the `kur_gunluk` and `gosterge_aylik` tables in Supabase.
+2. `data_processing.py` reads the data back from Supabase and computes weekly (exchange rate) and monthly (gold, CPI, İTO) percentage changes.
+3. `generate_bulletin.py` sends the computed figures to the Gemini API with a system instruction that enforces neutrality, gets back a bulletin written in a news-agency register, and saves it as a dated JSON file in `bultenler/`.
+4. `export_bulletin.py` turns the bulletin text into a PDF or Word (.docx) file. It uses the DejaVu Sans font in `fonts/` for Turkish character support.
+5. `app.py` is the Flask server. It serves the panel from `html/` and wires every function above to the browser through `/api/...` endpoints.
+6. `html/` is the panel itself, a Bootstrap-based interface.
+
+## Setup
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Ayrıca bir [Supabase](https://supabase.com) projesi oluşturup şu SQL dosyalarını sırayla projenizin SQL Editor'ünde çalıştırmanız gerekir:
+You also need a [Supabase](https://supabase.com) project. Run these SQL files in order in the project's SQL Editor:
 
-- `supabase_schema.sql` — `kur_gunluk` ve `gosterge_aylik` tablolarını ve erişim izinlerini oluşturur.
-- `supabase_schema_seri.sql` — özel seri sorgulaması için `evds_seri_verileri` tablosunu oluşturur.
+- `supabase_schema.sql` creates the `kur_gunluk` and `gosterge_aylik` tables and their access permissions.
+- `supabase_schema_seri.sql` creates the `evds_seri_verileri` table used for custom series queries.
 
-## API anahtarları ve bağlantı bilgileri
+## API keys and connection details
 
-Proje şu bilgilere ihtiyaç duyar:
+The project needs:
 
-- **EVDS_API_KEY** — [EVDS](https://evds2.tcmb.gov.tr/) üzerinden ücretsiz bir hesapla alınabilir.
-- **GEMINI_API_KEY** — [Google AI Studio](https://aistudio.google.com/) üzerinden alınabilir.
-- **SUPABASE_URL** ve **SUPABASE_ANON_KEY** — Supabase projenizin Settings → API sayfasından alınır (anon key sadece okuma izinlidir, panelde/tarayıcıda kullanılabilir).
-- **SUPABASE_SERVICE_KEY** — aynı sayfadaki `service_role` key — yazma izni olduğu için **sadece** backend (`app.py`, `evds_data.py`) tarafında kullanılır, asla tarayıcı/panel tarafına gönderilmez.
+- **EVDS_API_KEY**: free with an account at [EVDS](https://evds2.tcmb.gov.tr/).
+- **GEMINI_API_KEY**: from [Google AI Studio](https://aistudio.google.com/).
+- **SUPABASE_URL** and **SUPABASE_ANON_KEY**: from your Supabase project under Settings → API. The anon key is read-only and safe to use in the browser.
+- **SUPABASE_SERVICE_KEY**: the `service_role` key on the same page. It can write, so it is used **only** in the backend (`app.py`, `evds_data.py`) and never sent to the browser.
 
-Kurulum için:
+To set up:
 
 ```bash
 cp .env.example .env
 ```
 
-Sonra `.env` dosyasını açıp anahtarların tamamını kendi değerlerinizle doldurun.
+Then open `.env` and fill in every key with your own values.
 
-## Çalıştırma
+## Running
 
-Paneli başlatmak için:
+Start the panel:
 
 ```bash
 python3 app.py
 ```
 
-Sonra tarayıcıdan `http://127.0.0.1:5000` adresine gidin. Tüm işlemler (veri çekme, bülten üretme, ayar değiştirme) panel üzerinden yapılabilir.
+Then open `http://127.0.0.1:5000` in a browser. Everything (fetching data, generating a bulletin, changing settings) can be done from the panel.
 
-Panel dışında, komut satırından tek seferlik çalıştırmak için de kullanılabilir:
+You can also run the steps once from the command line:
 
 ```bash
-python3 evds_data.py         # sabit seriyi EVDS'ten çekip Supabase'e yazar
-python3 generate_bulletin.py # bülteni üretip bultenler/ klasörüne kaydeder
+python3 evds_data.py         # fetch the fixed series from EVDS and write it to Supabase
+python3 generate_bulletin.py # generate a bulletin and save it in bultenler/
 ```
 
-## Üslup referansı
+## Style reference
 
-`generate_bulletin.py`, bültenin yazım tarzını (cümle yapısı, paragraf uzunluğu, başlık biçimi) `style_samples.txt` dosyasındaki örnek metinlerden esinlenerek şekillendirir. Bu referans metinlerdeki hiçbir bilgi veya rakam bültene aktarılmaz — sistem talimatı modele bunları yalnızca üslup için kullanmasını, içeriklerini kullanmamasını açıkça belirtir. Bu ayarlar (üslup metni dahil) panelin AI Konfigürasyonu sayfasından da güncellenebilir.
+`generate_bulletin.py` shapes the bulletin's writing style (sentence structure, paragraph length, heading format) on the sample texts in `style_samples.txt`. None of the facts or figures in those samples are carried into the bulletin: the system instruction tells the model to use them for style only and never for content. These settings, including the style text, can also be edited on the panel's AI Configuration page.
 
-## Not: Arayüz teması
+## Note: interface theme
 
-Panelin arayüzü ticari bir Bootstrap admin şablonu (Rukada) üzerine kuruludur. Bu şablonu kendi projenizde kullanacaksanız kendi lisansınızı temin etmeniz gerekir.
+The panel's interface is built on a commercial Bootstrap admin template (Rukada). If you want to use that template in your own project, you need to get your own licence for it.
