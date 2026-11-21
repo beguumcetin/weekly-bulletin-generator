@@ -73,3 +73,7 @@ python3 generate_bulletin.py # bülteni üretip bultenler/ klasörüne kaydeder
 ## Not: Arayüz teması
 
 Panelin arayüzü ticari bir Bootstrap admin şablonu (Rukada) üzerine kuruludur. Bu şablonu kendi projenizde kullanacaksanız kendi lisansınızı temin etmeniz gerekir.
+
+## İletişim
+
+Begüm Çetin · begumcetin22@gmail.com · [GitHub](https://github.com/beguumcetin)

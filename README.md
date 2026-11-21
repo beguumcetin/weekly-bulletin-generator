@@ -74,3 +74,7 @@ python3 generate_bulletin.py # generate a bulletin and save it in bultenler/
 ## Note: interface theme
 
 The panel's interface is built on a commercial Bootstrap admin template (Rukada). If you want to use that template in your own project, you need to get your own licence for it.
+
+## Contact
+
+Begüm Çetin · begumcetin22@gmail.com · [GitHub](https://github.com/beguumcetin)
