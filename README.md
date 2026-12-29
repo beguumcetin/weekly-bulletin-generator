@@ -71,9 +71,9 @@ python3 generate_bulletin.py # generate a bulletin and save it in bultenler/
 
 `generate_bulletin.py` shapes the bulletin's writing style (sentence structure, paragraph length, heading format) on the sample texts in `style_samples.txt`. None of the facts or figures in those samples are carried into the bulletin: the system instruction tells the model to use them for style only and never for content. These settings, including the style text, can also be edited on the panel's AI Configuration page.
 
-## Note: interface theme
+## Interface
 
-The panel's interface is built on a commercial Bootstrap admin template (Rukada). If you want to use that template in your own project, you need to get your own licence for it.
+The panel's design was written for this project (`html/assets/css/panel.css`, `html/assets/js/panel.js`) and does not use an admin template. The open source libraries it relies on are in `html/assets/vendor/`: Bootstrap, Bootstrap Icons and Chart.js, all MIT licensed. The İTOSAM logo belongs to its organisation.
 
 ## Contact
 

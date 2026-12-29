@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="tr">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+	<link href="assets/vendor/bootstrap.min.css" rel="stylesheet">
+	<link href="assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+	<link href="assets/css/panel.css" rel="stylesheet">
+	<title>Bülten Oluştur · İTOSAM Bülten Paneli</title>
+</head>
+
+<body>
+	<!--yan menü ve üst çubuk panel.js tarafından eklenir-->
+	<script src="assets/js/panel.js"></script>
+	<main class="panel-main" id="icerik">
+		<div class="panel-content">
+			<!--bulten olustur karti-->
+			<div class="card">
+				<div class="card-body">
+					<h5 class="card-title">Haftalık Bülten Oluştur</h5>
+					<p class="text-muted">Supabase'teki güncel verileri kullanarak tarafsız bir haftalık ekonomi bülteni üretir ve <code>bultenler/</code> klasörüne kaydeder.</p>
+					<button type="button" id="generateBulletinButton" class="btn btn-primary">
+						<i class='bi bi-file-earmark-text'></i> Bülten Oluştur
+					</button>
+					<div id="bulletinStatus" class="mt-3"></div>
+				</div>
+			</div>
+			<!--end bulten olustur karti-->
+
+			<!--bulten sonucu karti-->
+			<div class="card">
+				<div class="card-body">
+					<h5 class="card-title">Üretilen Bülten</h5>
+					<div id="downloadButtons" class="mb-3" style="display: none;">
+						<a id="downloadPdfLink" class="btn btn-outline-danger btn-sm" href="#"><i class="bi bi-file-earmark-pdf"></i> PDF İndir</a>
+						<a id="downloadDocxLink" class="btn btn-outline-secondary btn-sm" href="#"><i class="bi bi-file-earmark-word"></i> Word İndir</a>
+					</div>
+					<div id="bulletinContent" class="text-muted">Henüz bülten oluşturulmadı.</div>
+				</div>
+			</div>
+			<!--end bulten sonucu karti-->
+		</div>
+	</main>
+	<!--bulten olusturma: gercek backend'e (Flask) bagli-->
+	<script>
+		//"Bülten Oluştur" butonuna basilinca app.py'daki /api/bulten-olustur endpoint'i
+		//cagriliyor - o da arka planda generate_bulletin.py'i calistirip Gemini'den
+		//bulteni alip Supabase verisiyle birlikte JSON dosyaya kaydediyor
+		document.getElementById("generateBulletinButton").addEventListener("click", function () {
+			var status = document.getElementById("bulletinStatus");
+			var contentArea = document.getElementById("bulletinContent");
+
+			status.innerHTML = '<div class="alert alert-info">Bülten oluşturuluyor, bu biraz zaman alabilir...</div>';
+
+			fetch("/api/bulten-olustur", { method: "POST" })
+				.then(function (response) {
+					//response.ok = HTTP durumu basarili mi (200-299) demek
+					return response.json().then(function (data) {
+						return { ok: response.ok, data: data };
+					});
+				})
+				.then(function (result) {
+					if (!result.ok) {
+						//orn. Gemini API'ye baglanilamadi gibi bir hata donduyse burada gosterilir
+						status.innerHTML = '<div class="alert alert-danger">' + result.data.hata + '</div>';
+						return;
+					}
+
+					status.innerHTML = '<div class="alert alert-success">Bülten oluşturuldu: ' + result.data.dosya + '</div>';
+					//uretilen bulten metnini ekranda goster (satir sonlarinin korunmasi icin pre-wrap)
+					contentArea.textContent = result.data.icerik;
+					contentArea.classList.remove("text-muted");
+					contentArea.style.whiteSpace = "pre-wrap";
+
+					//PDF/Word indirme linklerini, az once uretilen bultenin dosya adina gore guncelleyip goster
+					document.getElementById("downloadPdfLink").href = "/api/bultenler/" + result.data.dosya_adi + "/pdf";
+					document.getElementById("downloadDocxLink").href = "/api/bultenler/" + result.data.dosya_adi + "/docx";
+					document.getElementById("downloadButtons").style.display = "";
+				})
+				.catch(function (error) {
+					//sunucuya hic ulasilamadiysa (orn. Flask kapaliysa) bu calisir
+					status.innerHTML = '<div class="alert alert-danger">Bağlantı hatası: ' + error + '</div>';
+				});
+		});
+	</script>
+</body>
+
+</html>

@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="tr">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+	<link href="assets/vendor/bootstrap.min.css" rel="stylesheet">
+	<link href="assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+	<link href="assets/css/panel.css" rel="stylesheet">
+	<title>AI Konfigürasyonu · İTOSAM Bülten Paneli</title>
+</head>
+
+<body>
+	<!--yan menü ve üst çubuk panel.js tarafından eklenir-->
+	<script src="assets/js/panel.js"></script>
+	<main class="panel-main" id="icerik">
+		<div class="panel-content">
+			<!--model ayarlari karti-->
+			<div class="card">
+				<div class="card-body">
+					<h5 class="card-title">Model ve Yaratıcılık Ayarları</h5>
+					<div class="row g-3">
+						<div class="col-md-6">
+							<label for="modelSelect" class="form-label">Gemini Modeli</label>
+							<select class="form-select" id="modelSelect">
+								<option value="gemini-flash-lite-latest">gemini-flash-lite-latest (hızlı, hafif)</option>
+								<option value="gemini-flash-latest">gemini-flash-latest</option>
+								<option value="gemini-2.0-flash">gemini-2.0-flash</option>
+								<option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite</option>
+							</select>
+						</div>
+						<div class="col-md-6">
+							<label for="temperatureRange" class="form-label">
+								Temperature (yaratıcılık): <span id="temperatureValue">0.2</span>
+							</label>
+							<input type="range" class="form-range" id="temperatureRange" min="0" max="1" step="0.1" value="0.2">
+							<div class="form-text">Düşük değer = daha tutarlı/kararlı yazım. Tarafsız bülten için düşük tutulması önerilir.</div>
+						</div>
+					</div>
+					<button type="button" id="testConnectionButton" class="btn btn-outline-primary mt-3">
+						<i class='bi bi-plug'></i> Bağlantıyı Test Et
+					</button>
+					<div id="testConnectionResult" class="mt-2"></div>
+				</div>
+			</div>
+			<!--end model ayarlari karti-->
+
+			<!--sistem talimati karti-->
+			<div class="card">
+				<div class="card-body">
+					<h5 class="card-title">Sistem Talimatı (Tarafsızlık Kuralları)</h5>
+					<p class="text-muted">
+						Bu metin, bültenin tarafsız kalmasını sağlayan kurallardır (yorum/tahmin
+						yasağı, akıcı paragraf zorunluluğu vb.). <strong>Dikkatli düzenleyin</strong> —
+						buradaki kuralları gevşetmek, bültenin tarafsızlık ilkesini bozabilir.
+					</p>
+					<textarea class="form-control" id="systemInstructionField" rows="14" style="font-family: monospace; font-size: 0.85rem;"></textarea>
+				</div>
+			</div>
+			<!--end sistem talimati karti-->
+
+			<!--uslup referans karti-->
+			<div class="card">
+				<div class="card-body">
+					<h5 class="card-title">Üslup Referans Metinleri</h5>
+					<p class="text-muted">
+						Bültenin yazım tarzına (cümle yapısı, paragraf uzunluğu, başlık biçimi) örnek
+						olması için kullanılan metinler. Modele bu metinlerin sadece üslubunu, içeriğini
+						değil kullanması söylenir.
+					</p>
+					<textarea class="form-control" id="styleReferenceField" rows="10" style="font-family: monospace; font-size: 0.85rem;"></textarea>
+				</div>
+			</div>
+			<!--end uslup referans karti-->
+
+			<button type="button" id="saveConfigButton" class="btn btn-primary btn-lg mb-4">
+				<i class='bi bi-save'></i> Tümünü Kaydet
+			</button>
+			<div id="saveConfigResult" class="mb-4"></div>
+		</div>
+	</main>
+	<!--ai konfigurasyonu: gercek backend'e (Flask) bagli-->
+	<script>
+		var modelSelect = document.getElementById("modelSelect");
+		var temperatureRange = document.getElementById("temperatureRange");
+		var temperatureValue = document.getElementById("temperatureValue");
+		var systemInstructionField = document.getElementById("systemInstructionField");
+		var styleReferenceField = document.getElementById("styleReferenceField");
+
+		//kaydirici (range input) hareket ettikce yanindaki sayiyi guncelle
+		temperatureRange.addEventListener("input", function () {
+			temperatureValue.textContent = this.value;
+		});
+
+		//sayfa acilinca mevcut ayarlari (app.py'daki GET /api/ai-konfigurasyon'dan)
+		//cekip formu o degerlerle dolduruyoruz
+		function loadConfig() {
+			fetch("/api/ai-konfigurasyon")
+				.then(function (response) { return response.json(); })
+				.then(function (config) {
+					modelSelect.value = config.model;
+					temperatureRange.value = config.temperature;
+					temperatureValue.textContent = config.temperature;
+					systemInstructionField.value = config.sistem_talimati;
+					styleReferenceField.value = config.uslup_referansi;
+				});
+		}
+
+		//"Tümünü Kaydet" butonu: formdaki tum degerleri POST /api/ai-konfigurasyon'a gonderiyor
+		document.getElementById("saveConfigButton").addEventListener("click", function () {
+			var result = document.getElementById("saveConfigResult");
+			result.innerHTML = '<div class="alert alert-info">Kaydediliyor...</div>';
+
+			fetch("/api/ai-konfigurasyon", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({
+					model: modelSelect.value,
+					temperature: parseFloat(temperatureRange.value),
+					sistem_talimati: systemInstructionField.value,
+					uslup_referansi: styleReferenceField.value,
+				}),
+			})
+				.then(function (response) {
+					return response.json().then(function (data) {
+						return { ok: response.ok, data: data };
+					});
+				})
+				.then(function (saveResult) {
+					if (!saveResult.ok) {
+						result.innerHTML = '<div class="alert alert-danger">' + saveResult.data.hata + '</div>';
+						return;
+					}
+					result.innerHTML = '<div class="alert alert-success">Ayarlar kaydedildi.</div>';
+				})
+				.catch(function (error) {
+					result.innerHTML = '<div class="alert alert-danger">Bağlantı hatası: ' + error + '</div>';
+				});
+		});
+
+		//"Bağlantıyı Test Et" butonu: Gemini API'ye kucuk bir istek atip cevap
+		//alinabiliyor mu diye kontrol eden /api/ai-baglanti-testi'ni cagiriyor
+		document.getElementById("testConnectionButton").addEventListener("click", function () {
+			var result = document.getElementById("testConnectionResult");
+			result.innerHTML = '<div class="alert alert-info">Test ediliyor...</div>';
+
+			fetch("/api/ai-baglanti-testi", { method: "POST" })
+				.then(function (response) {
+					return response.json().then(function (data) {
+						return { ok: response.ok, data: data };
+					});
+				})
+				.then(function (testResult) {
+					if (!testResult.ok || !testResult.data.basarili) {
+						result.innerHTML = '<div class="alert alert-danger">Bağlantı başarısız: ' + testResult.data.hata + '</div>';
+						return;
+					}
+					result.innerHTML = '<div class="alert alert-success">Bağlantı başarılı. Model yanıtı: "' + testResult.data.yanit + '"</div>';
+				})
+				.catch(function (error) {
+					result.innerHTML = '<div class="alert alert-danger">Bağlantı hatası: ' + error + '</div>';
+				});
+		});
+
+		loadConfig();
+	</script>
+</body>
+
+</html>

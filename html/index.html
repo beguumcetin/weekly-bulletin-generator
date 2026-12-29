@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="tr">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+	<link href="assets/vendor/bootstrap.min.css" rel="stylesheet">
+	<link href="assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+	<link href="assets/css/panel.css" rel="stylesheet">
+	<title>Ana Sayfa · İTOSAM Bülten Paneli</title>
+</head>
+
+<body>
+	<!--yan menü ve üst çubuk panel.js tarafından eklenir-->
+	<script src="assets/js/panel.js"></script>
+	<main class="panel-main" id="icerik">
+		<div class="panel-content">
+			<!--ozet kartlar-->
+			<div class="row g-3" id="summaryCards">
+				<div class="col-12 text-muted">Yükleniyor...</div>
+			</div>
+			<!--end ozet kartlar-->
+
+			<!--hizli baglantilar karti-->
+			<div class="card mt-3">
+				<div class="card-body">
+					<h5 class="card-title">Hızlı Bağlantılar</h5>
+					<div class="row g-3">
+						<div class="col-md-3 col-6">
+							<a href="evds-verileri.html" class="btn btn-outline-primary w-100 py-3">
+								<i class='bi bi-cloud-download fs-3 d-block mb-1'></i> EVDS Verileri
+							</a>
+						</div>
+						<div class="col-md-3 col-6">
+							<a href="database-verileri.html" class="btn btn-outline-primary w-100 py-3">
+								<i class='bi bi-database fs-3 d-block mb-1'></i> Database Verileri
+							</a>
+						</div>
+						<div class="col-md-3 col-6">
+							<a href="bulten-olustur.html" class="btn btn-outline-primary w-100 py-3">
+								<i class='bi bi-file-earmark-text fs-3 d-block mb-1'></i> Bülten Oluştur
+							</a>
+						</div>
+						<div class="col-md-3 col-6">
+							<a href="bulten-gecmisi.html" class="btn btn-outline-primary w-100 py-3">
+								<i class='bi bi-clock-history fs-3 d-block mb-1'></i> Bülten Geçmişi
+							</a>
+						</div>
+					</div>
+				</div>
+			</div>
+			<!--end hizli baglantilar karti-->
+		</div>
+	</main>
+	<!--ana sayfa dashboard: kur_gunluk, gosterge_aylik ve son bulten verilerini cekip ozet kart olarak gosterir-->
+	<script>
+		//gosterge_aylik'ta her ay tum kolonlar (altin/tufe/ito) ayni anda gelmeyebiliyor
+		//(orn. TÜFE/İTO o ay icin yayinlanmis olabilir ama altin fiyati henuz gelmemis olabilir) -
+		//bu yuzden "en son satir"i degil, her kolon icin "o kolonun bos olmadigi en son satiri" ariyoruz
+		function findLatestValue(data, field) {
+			for (var i = 0; i < data.length; i++) {
+				if (data[i][field] !== null && data[i][field] !== undefined) {
+					return { value: data[i][field], period: data[i].donem };
+				}
+			}
+			return null;
+		}
+
+		function summaryCardHtml(title, value) {
+			return '<div class="col-6 col-md-2">' +
+				'<div class="card">' +
+				'<div class="card-body text-center py-3">' +
+				'<div class="text-muted small">' + title + '</div>' +
+				'<div class="fs-5 fw-bold">' + value + '</div>' +
+				'</div></div></div>';
+		}
+
+		//kur_gunluk, gosterge_aylik ve bultenler endpoint'lerinin ucune ayni anda istek
+		//atip hepsi donunce tek seferde ozet kartlarini olusturuyoruz
+		Promise.all([
+			fetch("/api/db/veri?tablo=kur_gunluk").then(function (r) { return r.json(); }),
+			fetch("/api/db/veri?tablo=gosterge_aylik").then(function (r) { return r.json(); }),
+			fetch("/api/bultenler").then(function (r) { return r.json(); }),
+		])
+			.then(function (results) {
+				var currencyData = results[0].veri || [];
+				var monthlyData = results[1].veri || [];
+				var bulletins = results[2].bultenler || [];
+
+				var cardsHtml = "";
+
+				if (currencyData.length > 0) {
+					var latestCurrency = currencyData[0];
+					cardsHtml += summaryCardHtml("USD Alış (" + latestCurrency.tarih + ")", latestCurrency.usd_alis);
+					cardsHtml += summaryCardHtml("EUR Alış (" + latestCurrency.tarih + ")", latestCurrency.eur_alis);
+				}
+
+				if (monthlyData.length > 0) {
+					var latestGold = findLatestValue(monthlyData, "altin");
+					var latestCpi = findLatestValue(monthlyData, "tufe");
+					var latestIto = findLatestValue(monthlyData, "ito");
+
+					if (latestGold) cardsHtml += summaryCardHtml("Altın (" + latestGold.period + ")", latestGold.value);
+					if (latestCpi) cardsHtml += summaryCardHtml("TÜFE (" + latestCpi.period + ")", latestCpi.value);
+					if (latestIto) cardsHtml += summaryCardHtml("İTO (" + latestIto.period + ")", latestIto.value);
+				}
+
+				if (bulletins.length > 0) {
+					cardsHtml += summaryCardHtml("Son Bülten", bulletins[0].tarih);
+				} else {
+					cardsHtml += summaryCardHtml("Son Bülten", "Henüz yok");
+				}
+
+				document.getElementById("summaryCards").innerHTML = cardsHtml;
+			})
+			.catch(function (error) {
+				document.getElementById("summaryCards").innerHTML =
+					'<div class="col-12"><div class="alert alert-danger">Özet veriler yüklenemedi: ' + error + '</div></div>';
+			});
+	</script>
+</body>
+
+</html>

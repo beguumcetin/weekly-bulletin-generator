@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="tr">
+
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+	<link href="assets/vendor/bootstrap.min.css" rel="stylesheet">
+	<link href="assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
+	<link href="assets/css/panel.css" rel="stylesheet">
+	<title>Bülten Geçmişi · İTOSAM Bülten Paneli</title>
+</head>
+
+<body>
+	<!--yan menü ve üst çubuk panel.js tarafından eklenir-->
+	<script src="assets/js/panel.js"></script>
+	<main class="panel-main" id="icerik">
+		<div class="panel-content">
+			<!--bulten listesi karti-->
+			<div class="card">
+				<div class="card-body">
+					<h5 class="card-title">Üretilmiş Bültenler</h5>
+					<div class="table-responsive">
+						<table class="table table-striped">
+							<thead>
+								<tr>
+									<th>Tarih</th>
+									<th>Model</th>
+									<th>Temperature</th>
+									<th>İşlemler</th>
+								</tr>
+							</thead>
+							<tbody id="bulletinListBody">
+								<tr>
+									<td colspan="4" class="text-center text-muted">Yükleniyor...</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</div>
+			<!--end bulten listesi karti-->
+
+			<!--bulten onizleme karti-->
+			<div class="card" id="previewCard" style="display: none;">
+				<div class="card-body">
+					<h5 class="card-title" id="previewTitle">Bülten Önizleme</h5>
+					<div id="previewContent" style="white-space: pre-wrap;"></div>
+				</div>
+			</div>
+			<!--end bulten onizleme karti-->
+		</div>
+	</main>
+	<!--bulten gecmisi: gercek backend'e (Flask) bagli-->
+	<script>
+		var bulletinsCache = []; //listeyi bir kere cekip, "Görüntüle" tiklandiginda tekrar istek atmamak icin sakliyoruz
+
+		function showPreview(fileName) {
+			var bulletin = bulletinsCache.find(function (b) { return b.dosya_adi === fileName; });
+			if (!bulletin) {
+				return;
+			}
+			document.getElementById("previewTitle").textContent = "Bülten Önizleme — " + bulletin.tarih;
+			document.getElementById("previewContent").textContent = bulletin.icerik;
+			document.getElementById("previewCard").style.display = "";
+		}
+
+		function loadBulletins() {
+			var listBody = document.getElementById("bulletinListBody");
+
+			fetch("/api/bultenler")
+				.then(function (response) { return response.json(); })
+				.then(function (result) {
+					bulletinsCache = result.bultenler || [];
+
+					if (bulletinsCache.length === 0) {
+						listBody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">Henüz üretilmiş bülten yok.</td></tr>';
+						return;
+					}
+
+					listBody.innerHTML = "";
+					bulletinsCache.forEach(function (bulletin) {
+						var tr = document.createElement("tr");
+
+						var dateCell = document.createElement("td");
+						dateCell.textContent = bulletin.tarih;
+						tr.appendChild(dateCell);
+
+						var modelCell = document.createElement("td");
+						modelCell.textContent = bulletin.model;
+						tr.appendChild(modelCell);
+
+						var temperatureCell = document.createElement("td");
+						temperatureCell.textContent = bulletin.temperature;
+						tr.appendChild(temperatureCell);
+
+						var actionsCell = document.createElement("td");
+						actionsCell.innerHTML =
+							'<button type="button" class="btn btn-sm btn-outline-primary me-1 view-button" data-file="' + bulletin.dosya_adi + '"><i class="bi bi-eye"></i> Görüntüle</button>' +
+							'<a class="btn btn-sm btn-outline-danger me-1" href="/api/bultenler/' + bulletin.dosya_adi + '/pdf"><i class="bi bi-file-earmark-pdf"></i> PDF</a>' +
+							'<a class="btn btn-sm btn-outline-secondary" href="/api/bultenler/' + bulletin.dosya_adi + '/docx"><i class="bi bi-file-earmark-word"></i> Word</a>';
+						tr.appendChild(actionsCell);
+
+						listBody.appendChild(tr);
+					});
+
+					//"Görüntüle" butonlari sonradan eklendigi icin event listener'i buraya, olusturduktan sonra bagliyoruz
+					document.querySelectorAll(".view-button").forEach(function (button) {
+						button.addEventListener("click", function () {
+							showPreview(this.dataset.file);
+						});
+					});
+				})
+				.catch(function (error) {
+					listBody.innerHTML = '<tr><td colspan="4" class="text-center text-danger">Hata: ' + error + '</td></tr>';
+				});
+		}
+
+		loadBulletins();
+	</script>
+</body>
+
+</html>

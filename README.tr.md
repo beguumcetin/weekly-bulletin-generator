@@ -1,4 +1,5 @@
 [English](README.md) | Türkçe
+
 # İTOSAM Bülten Paneli
 
 TCMB'nin EVDS (Elektronik Veri Dağıtım Sistemi) API'sinden çekilen ekonomik verileri (döviz kuru, külçe altın, TÜFE, İTO Genel Endeksi ve istenirse herhangi bir başka EVDS serisi) kullanarak, Google Gemini API ile tarafsız ve yorumsuz bir haftalık ekonomi bülteni üreten, kod bilgisi gerektirmeyen bir web paneli.
@@ -70,9 +71,9 @@ python3 generate_bulletin.py # bülteni üretip bultenler/ klasörüne kaydeder
 
 `generate_bulletin.py`, bültenin yazım tarzını (cümle yapısı, paragraf uzunluğu, başlık biçimi) `style_samples.txt` dosyasındaki örnek metinlerden esinlenerek şekillendirir. Bu referans metinlerdeki hiçbir bilgi veya rakam bültene aktarılmaz — sistem talimatı modele bunları yalnızca üslup için kullanmasını, içeriklerini kullanmamasını açıkça belirtir. Bu ayarlar (üslup metni dahil) panelin AI Konfigürasyonu sayfasından da güncellenebilir.
 
-## Not: Arayüz teması
+## Arayüz
 
-Panelin arayüzü ticari bir Bootstrap admin şablonu (Rukada) üzerine kuruludur. Bu şablonu kendi projenizde kullanacaksanız kendi lisansınızı temin etmeniz gerekir.
+Panelin tasarımı bu projeye özeldir (`html/assets/css/panel.css`, `html/assets/js/panel.js`). Hazır bir admin teması kullanmaz. Yararlandığı açık kaynak kütüphaneler `html/assets/vendor/` klasöründedir: Bootstrap, Bootstrap Icons ve Chart.js (üçü de MIT lisanslı). İTOSAM logosu kurumuna aittir.
 
 ## İletişim
 

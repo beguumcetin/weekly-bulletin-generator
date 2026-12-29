@@ -1,2 +1,2 @@
-# The panel UI is a third-party admin template; keep it out of the language statistics.
-html/** linguist-vendored
+# Third-party libraries; keep them out of the language statistics.
+html/assets/vendor/** linguist-vendored
